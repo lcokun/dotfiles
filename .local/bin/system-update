@@ -23,7 +23,7 @@ fi
 echo -e "\e[32m\nUpdating system packages\e[0m"
 sudo pacman -Syyu --noconfirm
 
-# Print AUR upgrades that pin an exact repo version (dep=ver) the repo doesn't have yet.
+# Print AUR upgrades with a versioned repo dep (dep=ver, dep>=ver, ...) the repo cannot satisfy yet.
 # The omarchy snapshot mirror lags Arch by weeks, so AUR lib32-* bumps outrun it.
 unsatisfiable_aur_upgrades() {
   local pending
@@ -33,13 +33,23 @@ unsatisfiable_aur_upgrades() {
   paru -Si --aur "${pending[@]}" 2>/dev/null | awk '
     /^Name/       { name = $3 }
     /^Depends On/ { sub(/^Depends On *: */, ""); n = split($0, deps, /  +/)
-                    for (i = 1; i <= n; i++) if (deps[i] ~ /^[^<>]+=[^=]+$/) print name, deps[i] }
-  ' | while read -r pkg pin; do
-    local dep=${pin%%=*} wanted=${pin#*=} available
+                    for (i = 1; i <= n; i++)
+                      if (match(deps[i], /(>=|<=|=|>|<)/))
+                        print name, substr(deps[i], 1, RSTART - 1),
+                              substr(deps[i], RSTART, RLENGTH), substr(deps[i], RSTART + RLENGTH) }
+  ' | while read -r pkg dep op wanted; do
+    local available cmp
     available=$(pacman -Si "$dep" 2>/dev/null | awk '/^Version/ {print $3; exit}') || true
     [[ -z $available ]] && continue  # not a repo package (e.g. another AUR upgrade)
     [[ $wanted != *-* ]] && available=${available%-*}
-    [[ $available == "$wanted" ]] || echo "$pkg $dep $wanted ${available}"
+    cmp=$(vercmp "$available" "$wanted")
+    case $op in
+      '=')  ((cmp == 0)) ;;
+      '>=') ((cmp >= 0)) ;;
+      '>')  ((cmp > 0)) ;;
+      '<=') ((cmp <= 0)) ;;
+      '<')  ((cmp < 0)) ;;
+    esac || echo "$pkg $dep $op$wanted $available"
   done
 }
 
@@ -48,7 +58,7 @@ if pacman -Qem >/dev/null 2>&1; then
   echo -e "\e[32m\nUpdating AUR packages\e[0m"
   skip=()
   while read -r pkg dep wanted available; do
-    echo -e "\e[33mSkipping $pkg: needs $dep=$wanted, repo has $available (mirror behind)\e[0m"
+    echo -e "\e[33mSkipping $pkg: needs $dep$wanted, repo has $available (mirror behind)\e[0m"
     skip+=("$pkg")
   done < <(unsatisfiable_aur_upgrades)
   ignore_list=$(IFS=,; echo "${skip[*]}")
