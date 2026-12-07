@@ -14,6 +14,9 @@ set -g poll_s 3
 set -g rdp_probe '\x03\x00\x00\x13\x0e\xe0\x00\x00\x00\x00\x00\x01\x00\x08\x00\x03\x00\x00\x00'
 set -g rdp_ready_reply '03 00'
 set -g wm_class ezstation
+# NTLM only: each Kerberos attempt against the standalone VM fails after ~20 s
+# ("credentials revoked") before FreeRDP falls back, costing ~80 s per connect.
+set -g rdp_auth_filter '/auth-pkg-list:!kerberos,!u2u'
 # Walker sends stdout/stderr to /dev/null; keep this launch's timeline + FreeRDP output.
 set -g log_dir ~/.cache/ezstation
 set -g log_file $log_dir/launch.log
@@ -101,7 +104,7 @@ end
 function vm_rdp
     log_line "starting xfreerdp3"
     xfreerdp3 /v:$rdp_host:$rdp_port /u:(env_value USERNAME) /p:(env_value PASSWORD) \
-        /gfx:AVC420 +dynamic-resolution /cert:tofu /wm-class:$wm_class >>$log_file 2>&1
+        /gfx:AVC420 +dynamic-resolution /cert:tofu /wm-class:$wm_class $rdp_auth_filter >>$log_file 2>&1
     log_line "xfreerdp3 exited with status $status"
     vm_running; and report "RDP closed, VM still running (ezstation down to stop it)"
 end
