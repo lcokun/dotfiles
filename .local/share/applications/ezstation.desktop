@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=EZStation
+Comment=Windows VM running Uniview EZStation (starts it if needed)
+Exec=/home/mel/.local/bin/ezstation open
+Icon=camera-web
+Terminal=false
+Categories=Utility;

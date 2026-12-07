@@ -1,0 +1,98 @@
+#!/usr/bin/env fish
+# Windows VM (dockur) that runs Uniview EZStation for the FYP CCTV footage.
+# Plan: ~/studies/Y3S1/SAIA 3122 - FYP 1/ezstation-linux/plan.md
+# Usage: ezstation [open|up|rdp|down|status]   (no argument = open)
+
+set -g vm_dir ~/vms/ezstation
+set -g container ezstation
+set -g rdp_host 127.0.0.1
+set -g rdp_port 3389
+set -g boot_timeout_s 180
+set -g poll_s 3
+# X.224 Connection Request + RDP negotiation request. Windows answers with a
+# TPKT header (03 00); Docker's port forward alone answers nothing.
+set -g rdp_probe '\x03\x00\x00\x13\x0e\xe0\x00\x00\x00\x00\x00\x01\x00\x08\x00\x03\x00\x00\x00'
+set -g rdp_ready_reply '03 00'
+
+function report --description 'Message to the terminal, or a notification when started from Walker'
+    echo "ezstation: $argv" >&2
+    isatty stderr; or notify-send EZStation "$argv"
+end
+
+function vm_running
+    test "$(docker inspect -f '{{.State.Running}}' $container 2>/dev/null)" = true
+end
+
+function rdp_ready
+    set -l reply (printf $rdp_probe | timeout 3 ncat $rdp_host $rdp_port 2>/dev/null | head -c 2 | od -An -tx1)
+    test "$(string trim -- $reply)" = $rdp_ready_reply
+end
+
+function wait_for_rdp
+    set -l deadline (math (date +%s) + $boot_timeout_s)
+    while not rdp_ready
+        if test (date +%s) -ge $deadline
+            report "Windows did not answer on RDP within $boot_timeout_s s"
+            return 1
+        end
+        sleep $poll_s
+    end
+end
+
+function env_value --argument-names key
+    string replace -rf "^$key=" '' <$vm_dir/.env
+end
+
+function vm_up
+    if not vm_running
+        report "starting the Windows VM..."
+        docker compose --project-directory $vm_dir up -d --quiet-pull
+        or begin
+            report "docker compose up failed, run it in $vm_dir to see why"
+            return 1
+        end
+    end
+    wait_for_rdp
+end
+
+function vm_rdp
+    xfreerdp3 /v:$rdp_host:$rdp_port /u:(env_value USERNAME) /p:(env_value PASSWORD) \
+        /gfx:AVC420 +dynamic-resolution /cert:tofu /wm-class:ezstation
+    vm_running; and report "RDP closed, VM still running (ezstation down to stop it)"
+end
+
+function vm_down
+    if not vm_running
+        report "VM is already stopped"
+        return 0
+    end
+    report "stopping the Windows VM (up to 2 min)..."
+    docker compose --project-directory $vm_dir stop
+    and report "VM stopped"
+end
+
+function vm_status
+    if not vm_running
+        echo stopped
+    else if rdp_ready
+        echo "running, RDP ready"
+    else
+        echo "running, Windows still booting"
+    end
+end
+
+switch "$argv[1]"
+    case '' open
+        vm_up; and vm_rdp
+    case up
+        vm_up
+    case rdp
+        vm_rdp
+    case down
+        vm_down
+    case status
+        vm_status
+    case '*'
+        echo "usage: ezstation [open|up|rdp|down|status]" >&2
+        exit 2
+end

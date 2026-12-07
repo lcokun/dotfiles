@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=EZStation: stop VM
+Comment=Shut down the EZStation Windows VM and free its RAM
+Exec=/home/mel/.local/bin/ezstation down
+Icon=system-shutdown
+Terminal=false
+Categories=Utility;
