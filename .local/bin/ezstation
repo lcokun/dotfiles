@@ -57,7 +57,17 @@ function rdp_window_open
     hyprctl clients -j | jq -e --arg c $wm_class 'any(.[]; .class == $c)' >/dev/null
 end
 
+function close_rdp_clients
+    rdp_client_running; or return 0
+    pkill -f -- "^xfreerdp3 .*/wm-class:$wm_class"
+end
+
 function reuse_existing_client --description 'Focus the open RDP window, or say a client is still connecting; fails if there is none'
+    if not vm_running
+        # A client left over from a VM that has since stopped only retries forever.
+        close_rdp_clients
+        return 1
+    end
     if rdp_window_open
         hyprctl dispatch "hl.dsp.focus({ window = \"class:$wm_class\" })" >/dev/null
         return 0
@@ -103,7 +113,12 @@ function vm_down
     end
     report "stopping the Windows VM (up to 2 min)..."
     docker compose --project-directory $vm_dir stop
-    and report "VM stopped"
+    or begin
+        report "docker compose stop failed, run it in $vm_dir to see why"
+        return 1
+    end
+    close_rdp_clients
+    report "VM stopped"
 end
 
 function vm_status
