@@ -13,8 +13,18 @@ set -g poll_s 3
 # TPKT header (03 00); Docker's port forward alone answers nothing.
 set -g rdp_probe '\x03\x00\x00\x13\x0e\xe0\x00\x00\x00\x00\x00\x01\x00\x08\x00\x03\x00\x00\x00'
 set -g rdp_ready_reply '03 00'
+set -g wm_class ezstation
+# Walker sends stdout/stderr to /dev/null; keep this launch's timeline + FreeRDP output.
+set -g log_dir ~/.cache/ezstation
+set -g log_file $log_dir/launch.log
+
+function log_line
+    mkdir -p -m 700 $log_dir
+    echo (date +%T) $argv >>$log_file
+end
 
 function report --description 'Message to the terminal, or a notification when started from Walker'
+    log_line $argv
     echo "ezstation: $argv" >&2
     isatty stderr; or notify-send EZStation "$argv"
 end
@@ -39,6 +49,26 @@ function wait_for_rdp
     end
 end
 
+function rdp_client_running
+    pgrep -f -- "^xfreerdp3 .*/wm-class:$wm_class" >/dev/null
+end
+
+function rdp_window_open
+    hyprctl clients -j | jq -e --arg c $wm_class 'any(.[]; .class == $c)' >/dev/null
+end
+
+function reuse_existing_client --description 'Focus the open RDP window, or say a client is still connecting; fails if there is none'
+    if rdp_window_open
+        hyprctl dispatch "hl.dsp.focus({ window = \"class:$wm_class\" })" >/dev/null
+        return 0
+    end
+    if rdp_client_running
+        report "still connecting, the window appears once Windows finishes logging in"
+        return 0
+    end
+    return 1
+end
+
 function env_value --argument-names key
     string replace -rf "^$key=" '' <$vm_dir/.env
 end
@@ -51,13 +81,18 @@ function vm_up
             report "docker compose up failed, run it in $vm_dir to see why"
             return 1
         end
+        wait_for_rdp; or return 1
+        report "Windows is up, logging in (the window can take a minute)..."
+        return 0
     end
     wait_for_rdp
 end
 
 function vm_rdp
+    log_line "starting xfreerdp3"
     xfreerdp3 /v:$rdp_host:$rdp_port /u:(env_value USERNAME) /p:(env_value PASSWORD) \
-        /gfx:AVC420 +dynamic-resolution /cert:tofu /wm-class:ezstation
+        /gfx:AVC420 +dynamic-resolution /cert:tofu /wm-class:$wm_class >>$log_file 2>&1
+    log_line "xfreerdp3 exited with status $status"
     vm_running; and report "RDP closed, VM still running (ezstation down to stop it)"
 end
 
@@ -83,10 +118,13 @@ end
 
 switch "$argv[1]"
     case '' open
+        reuse_existing_client; and exit 0
+        rm -f $log_file
         vm_up; and vm_rdp
     case up
         vm_up
     case rdp
+        reuse_existing_client; and exit 0
         vm_rdp
     case down
         vm_down
