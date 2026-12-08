@@ -1,0 +1,13 @@
+[Unit]
+Description=ActivityWatch window + idle watcher (awatcher, Wayland)
+PartOf=graphical-session.target
+Requires=aw-server-rust.service
+After=graphical-session.target aw-server-rust.service
+
+[Service]
+ExecStart=/usr/bin/aw-awatcher
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

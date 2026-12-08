@@ -1,0 +1,12 @@
+[Unit]
+Description=ActivityWatch server (Rust)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/aw-server-rust --no-legacy-import --custom-static aw-watcher-media-player=/usr/share/aw-watcher-media-player/visualization
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=ActivityWatch media watcher (MPRIS)
+PartOf=graphical-session.target
+Requires=aw-server-rust.service
+After=graphical-session.target aw-server-rust.service
+
+[Service]
+ExecStart=/usr/bin/aw-watcher-media-player
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
