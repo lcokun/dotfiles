@@ -105,6 +105,7 @@ window#waybar.empty #window {
 #backlight,
 #idle_inhibitor,
 #custom-updatespacman,
+#custom-screentime,
 #bluetooth,
 #pulseaudio,
 #custom-update,
@@ -135,6 +136,7 @@ window#waybar.empty #window {
 #custom-update:hover,
 #idle_inhibitor:hover,
 #custom-updatespacman:hover,
+#custom-screentime:hover,
 #network:hover,
 #pulseaudio:hover {
   color: @accent;
@@ -195,6 +197,16 @@ tooltip label {
   to {
     color: transparent;
   }
+}
+
+/* --- Screen time --- */
+#custom-screentime.heavy {
+  color: #c95d0f;
+}
+
+#custom-screentime.down,
+#custom-screentime.error {
+  color: @fg2;
 }
 
 /* --- Battery States --- */

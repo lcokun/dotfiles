@@ -59,6 +59,7 @@
    "group/right": {
     "orientation": "inherit",
     "modules": [
+    "custom/screentime",
     "network",
     "pulseaudio",
     "memory",
@@ -110,6 +111,13 @@
       "activated": "",
       "deactivated": "󰾫"
     }
+  },
+  "custom/screentime": {
+    "exec": "screentime pill",
+    "return-type": "json",
+    "interval": 60,
+    "format": "screen {}",
+    "on-click-right": "xdg-open http://127.0.0.1:5600"
   },
   "cpu": {
     "interval": 10,
