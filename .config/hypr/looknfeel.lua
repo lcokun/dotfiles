@@ -92,3 +92,5 @@ hl.layer_rule({ name = "walker-blur",         match = { namespace = "walker" }, 
 hl.layer_rule({ name = "walker-ignorealpha",  match = { namespace = "walker" },        ignore_alpha = 0.3 })
 hl.layer_rule({ name = "notif-blur",          match = { namespace = "notifications" }, blur = true })
 hl.layer_rule({ name = "notif-ignorealpha",   match = { namespace = "notifications" }, ignore_alpha = 0.3 })
+hl.layer_rule({ name = "screentime-blur",        match = { namespace = "screentime" }, blur = true })
+hl.layer_rule({ name = "screentime-ignorealpha", match = { namespace = "screentime" }, ignore_alpha = 0.3 })
