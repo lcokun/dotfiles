@@ -7,7 +7,9 @@ set -g compose_dir ~/vms/cvat
 set -g server_container cvat_server
 # Traefik routes on Host = localhost; 127.0.0.1 gets a 404.
 set -g cvat_url http://localhost:8080
-set -g ready_url $cvat_url/api/server/about
+# Full health check, not just /api/server/about: the API answers ~3 s before OPA
+# has loaded its rules, and the UI's first health check fails in that gap.
+set -g ready_url "$cvat_url/api/server/health/?format=json"
 set -g start_timeout_s 180
 set -g poll_s 3
 # Own Chrome profile (Chrome is CVAT's only supported browser), kept apart from
