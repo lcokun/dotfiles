@@ -1,0 +1,121 @@
+#!/usr/bin/env fish
+# Self-hosted CVAT (Docker, localhost only) for labelling the FYP CCTV footage.
+# Plan: ~/studies/Y3S1/SAIA 3122 - FYP 1/cvat/plan.md
+# Usage: cvat [open|up|down|status]   (no argument = open)
+
+set -g compose_dir ~/vms/cvat
+set -g server_container cvat_server
+# Traefik routes on Host = localhost; 127.0.0.1 gets a 404.
+set -g cvat_url http://localhost:8080
+set -g ready_url $cvat_url/api/server/about
+set -g start_timeout_s 180
+set -g poll_s 3
+# Own Chrome profile (Chrome is CVAT's only supported browser), kept apart from
+# any everyday browser session. Its --app window gets this Wayland class.
+set -g chrome_profile ~/.local/share/cvat-chrome
+set -g wm_class chrome-localhost__-Default
+set -g other_vm_container ezstation
+
+function report --description 'Message to the terminal, or a notification when started from Walker'
+    echo "cvat: $argv" >&2
+    isatty stderr; or notify-send CVAT "$argv"
+end
+
+function server_running
+    test "$(docker inspect -f '{{.State.Running}}' $server_container 2>/dev/null)" = true
+end
+
+function cvat_ready
+    test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 $ready_url)" = 200
+end
+
+function wait_until_ready
+    set -l deadline (math (date +%s) + $start_timeout_s)
+    while not cvat_ready
+        if test (date +%s) -ge $deadline
+            report "CVAT did not answer within $start_timeout_s s, check: docker compose --project-directory $compose_dir logs cvat_server"
+            return 1
+        end
+        sleep $poll_s
+    end
+end
+
+function window_open
+    hyprctl clients -j | jq -e --arg c $wm_class 'any(.[]; .class == $c)' >/dev/null
+end
+
+function warn_if_vm_running --description 'CVAT (~3 GiB) and the EZStation VM (~5 GiB) together squeeze RAM'
+    test "$(docker inspect -f '{{.State.Running}}' $other_vm_container 2>/dev/null)" = true
+    and report "the EZStation VM is also running, stop it (ezstation down) if RAM gets tight"
+end
+
+function cvat_up
+    if server_running
+        wait_until_ready
+        return
+    end
+    report "starting CVAT..."
+    docker compose --project-directory $compose_dir up -d --quiet-pull
+    or begin
+        report "docker compose up failed, run it in $compose_dir to see why"
+        return 1
+    end
+    warn_if_vm_running
+    wait_until_ready; or return 1
+    report "CVAT is up at $cvat_url"
+end
+
+function cvat_open_window
+    if window_open
+        hyprctl dispatch "hl.dsp.focus({ window = \"class:$wm_class\" })" >/dev/null
+        return 0
+    end
+    mkdir -p -m 700 $chrome_profile
+    google-chrome-stable --user-data-dir=$chrome_profile --no-first-run --no-default-browser-check \
+        --app=$cvat_url >/dev/null 2>&1 &
+    disown
+end
+
+function cvat_down
+    if not server_running
+        report "CVAT is already stopped"
+        return 0
+    end
+    # Stopping under an open annotation page loses unsaved work; closing the
+    # window first lets CVAT warn about it.
+    if window_open
+        report "close the CVAT window first (save your work), then stop again"
+        return 1
+    end
+    report "stopping CVAT..."
+    docker compose --project-directory $compose_dir stop
+    or begin
+        report "docker compose stop failed, run it in $compose_dir to see why"
+        return 1
+    end
+    report "CVAT stopped"
+end
+
+function cvat_status
+    if not server_running
+        echo stopped
+    else if cvat_ready
+        echo "running, ready at $cvat_url"
+    else
+        echo "running, still starting"
+    end
+end
+
+switch "$argv[1]"
+    case '' open
+        cvat_up; and cvat_open_window
+    case up
+        cvat_up
+    case down
+        cvat_down
+    case status
+        cvat_status
+    case '*'
+        echo "usage: cvat [open|up|down|status]" >&2
+        exit 2
+end

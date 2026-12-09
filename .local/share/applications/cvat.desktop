@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CVAT
+Comment=Self-hosted CVAT for FYP labelling (starts it if needed)
+Exec=/home/mel/.local/bin/cvat open
+Icon=applications-graphics
+Terminal=false
+Categories=Utility;

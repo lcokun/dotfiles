@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CVAT: stop
+Comment=Stop the CVAT containers and free their RAM (~3 GiB)
+Exec=/home/mel/.local/bin/cvat down
+Icon=system-shutdown
+Terminal=false
+Categories=Utility;
