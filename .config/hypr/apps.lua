@@ -157,7 +157,7 @@ hl.window_rule({
 hl.window_rule({
   name = "steam-app-monitor",
   match = { class = "steam_app_.*" },
-  monitor = "HDMI-A-1",
+  monitor = "desc:Samsung Electric Company Odyssey G50F HNAL600328",
   immediate = true,
 })
 
