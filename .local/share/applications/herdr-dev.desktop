@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Herdr (dev)
+Comment=Attach to the herdr session on the OptiPlex dev VM
+Exec=kitty herdr --remote dev
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;
