@@ -1,7 +1,9 @@
 #!/bin/bash
-WINDOW_ADDRESS=$(hyprctl clients -j | jq -r --arg p "spotify" '.[]|select((.class|test("\\b" + $p + "\\b";"i")) or (.title|test("\\b" + $p + "\\b";"i")))|.address' | head -n1)
-if [[ -n $WINDOW_ADDRESS ]]; then
-  hyprctl dispatch focuswindow "address:$WINDOW_ADDRESS"
+# Focus the spotify_player window, or open it in its own kitty window.
+CLASS=spotify-player
+address=$(hyprctl clients -j | jq -r --arg c "$CLASS" 'first(.[] | select(.class == $c) | .address) // empty')
+if [[ -n $address ]]; then
+  hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null
 else
-  exec setsid uwsm-app -- spotify
+  exec setsid uwsm-app -- kitty --class "$CLASS" spotify_player
 fi
