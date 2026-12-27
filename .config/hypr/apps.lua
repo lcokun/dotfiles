@@ -22,12 +22,6 @@ hl.window_rule({
 })
 
 hl.window_rule({
-  name = "calculator-float",
-  match = { class = "org.gnome.Calculator" },
-  float = true,
-})
-
-hl.window_rule({
   name = "screensaver",
   match = { class = "org.omarchy.screensaver" },
   fullscreen = true,

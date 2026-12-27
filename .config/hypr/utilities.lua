@@ -7,7 +7,7 @@ hl.bind("SUPER + SHIFT + F23",      hl.dsp.exec_cmd("app-menu"),                
 hl.bind("SUPER + Escape",           hl.dsp.exec_cmd("app-menu system"),          { description = "System menu" })
 hl.bind("XF86PowerOff",             hl.dsp.exec_cmd("app-menu system"),          { locked = true, description = "Power menu" })
 hl.bind("SUPER + K",                hl.dsp.exec_cmd("keybindings-viewer"),       { description = "Show key bindings" })
-hl.bind("XF86Calculator",           hl.dsp.exec_cmd("gnome-calculator"),         { description = "Calculator" })
+hl.bind("XF86Calculator",           hl.dsp.exec_cmd("walker -m calc"),           { description = "Calculator" })
 hl.bind("SUPER + SHIFT + SPACE",    hl.dsp.exec_cmd("pkill -x waybar || uwsm-app -- waybar"), { description = "Toggle top bar" })
 
 hl.bind("SUPER + BackSpace",        hl.dsp.exec_cmd([[hyprctl dispatch setprop "address:$(hyprctl activewindow -j | jq -r '.address')" opaque toggle]]), { description = "Toggle window transparency" })
