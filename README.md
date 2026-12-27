@@ -126,7 +126,6 @@ Hyprland is configured entirely in Lua (0.55+), with `hyprland.lua` as the entry
 | Script | Purpose |
 |---|---|
 | `keybindings-viewer` | Browse all Hyprland keybindings in Walker |
-| `lutris` | Python shim for Lutris (launch fix) |
 | `manga` | Mirror Android phone screen via scrcpy over SSH |
 | `screensaver` | Screensaver runner |
 | `launch-screensaver` | Launch screensaver window |
