@@ -1,0 +1,32 @@
+#!/bin/bash
+# Print the number of pending pacman updates from a cache, refreshing it in the
+# background when it is stale, so callers never wait on the network.
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/update-count"
+MAX_AGE_MIN=60
+NO_UPDATES_EXIT=2
+
+refresh() {
+  exec 9>"$CACHE.lock"
+  flock -n 9 || return 0
+  local updates status
+  updates=$(checkupdates 2>/dev/null)
+  status=$?
+  # Keep the old number when the check itself failed (e.g. offline).
+  if [[ $status -eq 0 ]]; then
+    wc -l <<<"$updates" >"$CACHE.new"
+  elif [[ $status -eq $NO_UPDATES_EXIT ]]; then
+    echo 0 >"$CACHE.new"
+  else
+    return "$status"
+  fi
+  mv "$CACHE.new" "$CACHE"
+}
+
+if [[ $1 == --refresh ]]; then
+  refresh
+  exit
+fi
+
+fresh=$(find "$CACHE" -mmin "-$MAX_AGE_MIN" -newer /var/lib/pacman/local 2>/dev/null)
+[[ -n $fresh ]] || setsid -f "$0" --refresh >/dev/null 2>&1 </dev/null
+cat "$CACHE" 2>/dev/null || echo "checking"

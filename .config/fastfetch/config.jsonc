@@ -127,7 +127,7 @@
       "type": "command",
       "key": " Update",
       "keyColor": "magenta",
-      "text": "checkupdates 2>/dev/null | wc -l"
+      "text": "update-count"
     },
     {
       "type": "custom",

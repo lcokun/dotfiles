@@ -88,6 +88,7 @@ Hyprland is configured entirely in Lua (0.55+), with `hyprland.lua` as the entry
 | `screenrecord-status` | Check if recording is active |
 | `share` | File sharing menu |
 | `system-update` | System update (pacman + paru AUR + orphan cleanup) |
+| `update-count` | Pending update count, cached for an hour (used by fastfetch) |
 | `terminal-cwd` | Get CWD of focused terminal (for new window spawning) |
 
 ### Toggles

@@ -159,7 +159,8 @@ tooltip label {
 /* --- Media Player --- */
 #mpris {
   color: @fg2;
-  animation: mpris-fade 3s linear infinite alternate;
+  /* steps() keeps this cheap: a smooth fade redraws on every frame */
+  animation: mpris-fade 3s steps(12) infinite alternate;
 }
 
 @keyframes mpris-fade {
