@@ -66,7 +66,7 @@ Hyprland is configured entirely in Lua (0.55+), with `hyprland.lua` as the entry
 | `launch-editor` | micro text editor |
 | `launch-lazydocker` | lazydocker container manager |
 | `launch-obsidian` | Obsidian notes |
-| `launch-spotify` | spotify_player |
+| `launch-spotify` | spotify_player, with Soloist for sound while it is open |
 | `launch-wifi` | impala WiFi manager |
 
 ### System controls
