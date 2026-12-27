@@ -207,6 +207,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+  name = "fsearch-float",
+  match = { class = "io.github.cboxdoerfer.FSearch" },
+  float = true,
+  center = true,
+  size = "1000 700",
+})
+
+hl.window_rule({
   name = "webcam-overlay",
   match = { title = "WebcamOverlay" },
   float = true,

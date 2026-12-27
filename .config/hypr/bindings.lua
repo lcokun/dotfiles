@@ -6,6 +6,7 @@ hl.bind("SUPER + ALT + Return",   hl.dsp.exec_cmd(tmux),                        
 hl.bind("SUPER + Return",         hl.dsp.exec_cmd(terminal),                            { description = "Terminal" })
 hl.bind("SUPER + SHIFT + Return", hl.dsp.exec_cmd(browser),                             { description = "Browser" })
 hl.bind("SUPER + SHIFT + F",      hl.dsp.exec_cmd("uwsm app -- nautilus --new-window"), { description = "File manager" })
+hl.bind("SUPER + E",              hl.dsp.exec_cmd("uwsm app -- fsearch"),               { description = "File search" })
 hl.bind("SUPER + SHIFT + B",      hl.dsp.exec_cmd(browser),                             { description = "Browser" })
 hl.bind("SUPER + SHIFT + ALT + B", hl.dsp.exec_cmd(browser .. " --private"),            { description = "Browser (private)" })
 hl.bind("SUPER + SHIFT + M",      hl.dsp.exec_cmd("launch-spotify"),                    { description = "Music" })
