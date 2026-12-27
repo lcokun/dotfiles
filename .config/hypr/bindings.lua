@@ -14,6 +14,5 @@ hl.bind("SUPER + SHIFT + N",      hl.dsp.exec_cmd("launch-editor"),             
 hl.bind("SUPER + SHIFT + T",      hl.dsp.exec_cmd("launch-btop"),                       { description = "Activity" })
 hl.bind("SUPER + SHIFT + D",      hl.dsp.exec_cmd("launch-lazydocker"),                 { description = "Docker" })
 hl.bind("SUPER + SHIFT + O",      hl.dsp.exec_cmd("launch-obsidian"),                   { description = "Obsidian" })
-hl.bind("SUPER + SHIFT + slash",  hl.dsp.exec_cmd("uwsm app -- 1password"),             { description = "Passwords" })
 hl.bind("SUPER + SHIFT + C",      hl.dsp.exec_cmd("/opt/vscodium-bin/bin/codium"),      { description = "VSCodium" })
 hl.bind("SUPER + ALT + B",        hl.dsp.exec_cmd("pkill -x waybar; setsid uwsm-app -- waybar"), { description = "Restart Waybar" })

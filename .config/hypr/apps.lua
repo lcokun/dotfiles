@@ -141,20 +141,6 @@ hl.window_rule({
 })
 
 hl.window_rule({
-  name = "bitwarden",
-  match = { class = "^(Bitwarden)$" },
-  no_screen_share = true,
-  tag = "+floating-window",
-})
-
-hl.window_rule({
-  name = "1password-extension",
-  match = { class = "chrome-nngceckbapebfimnlniiiahkandclblb-Default" },
-  no_screen_share = true,
-  tag = "+floating-window",
-})
-
-hl.window_rule({
   name = "steam-app-monitor",
   match = { class = "steam_app_.*" },
   monitor = "desc:Samsung Electric Company Odyssey G50F HNAL600328",
