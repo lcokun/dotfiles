@@ -1,0 +1,49 @@
+# Familiar shortcuts on top of the defaults. Press F1 in the app for the full list.
+
+[[keymaps]]
+command = "OpenCommandHelp"
+key_sequence = "f1"
+[[keymaps]]
+command = "LibraryPage"
+key_sequence = "f2"
+[[keymaps]]
+command = "SearchPage"
+key_sequence = "f3"
+[[keymaps]]
+command = "LikedTrackPage"
+key_sequence = "f4"
+[[keymaps]]
+command = "Queue"
+key_sequence = "f5"
+[[keymaps]]
+command = "LyricsPage"
+key_sequence = "f6"
+
+[[keymaps]]
+command = "SearchPage"
+key_sequence = "C-f"
+[[keymaps]]
+command = "Quit"
+key_sequence = "C-q"
+[[keymaps]]
+command = "PreviousPage"
+key_sequence = "M-left"
+[[keymaps]]
+command = "FocusPreviousWindow"
+key_sequence = "left"
+[[keymaps]]
+command = "FocusNextWindow"
+key_sequence = "right"
+
+[[keymaps]]
+command = "NextTrack"
+key_sequence = "C-right"
+[[keymaps]]
+command = "PreviousTrack"
+key_sequence = "C-left"
+[[keymaps]]
+command = { VolumeChange = { offset = 5 } }
+key_sequence = "C-up"
+[[keymaps]]
+command = { VolumeChange = { offset = -5 } }
+key_sequence = "C-down"

@@ -1,0 +1,35 @@
+# Familiar shortcuts on top of yazi's defaults. Press F1 in yazi for the full list.
+
+[mgr]
+prepend_keymap = [
+	{ on = "<Enter>",    run = "plugin smart-enter",                 desc = "Open file or enter folder" },
+	{ on = "<C-c>",      run = "yank",                               desc = "Copy" },
+	{ on = "<C-x>",      run = "yank --cut",                         desc = "Cut" },
+	{ on = "<C-v>",      run = "paste",                              desc = "Paste" },
+	{ on = "<Delete>",   run = "remove",                             desc = "Move to trash" },
+	{ on = "<S-Delete>", run = "remove --permanently",               desc = "Delete permanently" },
+	{ on = "<F2>",       run = "rename --cursor=before_ext",         desc = "Rename" },
+	{ on = "<C-n>",      run = "create",                             desc = "New file (end with / for a folder)" },
+	{ on = "<C-f>",      run = "filter --smart",                     desc = "Filter this folder" },
+	{ on = "<C-h>",      run = "hidden toggle",                      desc = "Show or hide hidden files" },
+	{ on = "<C-l>",      run = "cd --interactive",                   desc = "Type a path" },
+	{ on = "<Backspace>", run = "leave",                             desc = "Parent folder" },
+	{ on = "<A-Left>",   run = "back",                               desc = "Back" },
+	{ on = "<A-Right>",  run = "forward",                            desc = "Forward" },
+	{ on = "<S-Up>",     run = [ "toggle --state=on", "arrow prev" ], desc = "Select and move up" },
+	{ on = "<S-Down>",   run = [ "toggle --state=on", "arrow next" ], desc = "Select and move down" },
+	{ on = "<C-t>",      run = "tab_create --current",               desc = "New tab" },
+	{ on = "<C-w>",      run = "close",                              desc = "Close tab" },
+	{ on = "<C-q>",      run = "quit",                               desc = "Quit" },
+
+	# Single letters that would delete or overwrite files by accident
+	{ on = "d",     run = "noop" },
+	{ on = "D",     run = "noop" },
+	{ on = "P",     run = "noop" },
+	{ on = "<C-z>", run = "noop" },
+]
+
+[input]
+prepend_keymap = [
+	{ on = "<Esc>", run = "close", desc = "Cancel" },
+]
