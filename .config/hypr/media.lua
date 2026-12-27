@@ -3,7 +3,7 @@ local osdclient = [[swayosd-client --monitor "$(hyprctl monitors -j | jq -r '.[]
 hl.bind("XF86AudioRaiseVolume",       hl.dsp.exec_cmd(osdclient .. " --output-volume raise"),       { locked = true, repeating = true, description = "Volume up" })
 hl.bind("XF86AudioLowerVolume",       hl.dsp.exec_cmd(osdclient .. " --output-volume lower"),       { locked = true, repeating = true, description = "Volume down" })
 hl.bind("XF86AudioMute",              hl.dsp.exec_cmd(osdclient .. " --output-volume mute-toggle"), { locked = true, repeating = true, description = "Mute" })
-hl.bind("XF86AudioMicMute",           hl.dsp.exec_cmd(osdclient .. " --input-volume mute-toggle"),  { locked = true, repeating = true, description = "Mute microphone" })
+hl.bind("XF86AudioMicMute",           hl.dsp.exec_cmd("mic-mute-all"),                              { locked = true, description = "Mute all microphones" })
 
 hl.bind("XF86MonBrightnessUp",        hl.dsp.exec_cmd("brightness-display +5%"),                    { locked = true, repeating = true, description = "Brightness up" })
 hl.bind("XF86MonBrightnessDown",      hl.dsp.exec_cmd("brightness-display 5%-"),                    { locked = true, repeating = true, description = "Brightness down" })

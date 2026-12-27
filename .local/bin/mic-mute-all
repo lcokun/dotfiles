@@ -1,0 +1,20 @@
+#!/bin/bash
+# Toggle mute on every input source together, following the default source's state.
+set -euo pipefail
+
+MONITOR_SUFFIX='.monitor'
+
+if pactl get-source-mute @DEFAULT_SOURCE@ | grep -q 'yes'; then
+  target_mute=0
+  osd_action=unmute
+else
+  target_mute=1
+  osd_action=mute
+fi
+
+pactl list short sources | cut -f2 | grep -v "${MONITOR_SUFFIX}\$" | while read -r source; do
+  pactl set-source-mute "$source" "$target_mute"
+done
+
+focused_monitor="$(hyprctl monitors -j | jq -r '.[] | select(.focused == true).name')"
+swayosd-client --monitor "$focused_monitor" --input-volume "$osd_action"
