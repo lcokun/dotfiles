@@ -65,6 +65,13 @@ if pacman -Qem >/dev/null 2>&1; then
   paru -Sua --cleanafter ${ignore_list:+--ignore "$ignore_list"}
 fi
 
+# The omarchy repo also carries Zen, so the AUR step above skips it, but that
+# copy lags weeks behind on security fixes.
+if pacman -Q zen-browser-bin &>/dev/null; then
+  echo -e "\e[32m\nUpdating Zen from the AUR\e[0m"
+  paru -S --needed --cleanafter aur/zen-browser-bin
+fi
+
 # Orphans
 orphans=$(pacman -Qtdq 2>/dev/null || true)
 if [[ -n $orphans ]]; then
