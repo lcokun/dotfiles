@@ -1,0 +1,10 @@
+[Unit]
+Description=Spotify Soloist, the playback device that spotify_player controls
+After=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/soloist --device-name laptop --initial-volume 70 --cache-size 1024 --ws 127.0.0.1:0
+Restart=on-failure
+RestartSec=5
+# Exit code 10: this build is past its 90 days and needs an update.
+RestartPreventExitStatus=10

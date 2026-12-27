@@ -1,9 +1,20 @@
 #!/bin/bash
 # Focus the spotify_player window, or open it in its own kitty window.
+# spotify_player is only the remote: Soloist plays the sound, and runs only
+# while the window is open.
 CLASS=spotify-player
+
+if [[ $1 == --session ]]; then
+  systemctl --user start soloist.service ||
+    notify-send "Spotify" "Soloist did not start. Check: systemctl --user status soloist"
+  spotify_player
+  systemctl --user stop soloist.service
+  exit
+fi
+
 address=$(hyprctl clients -j | jq -r --arg c "$CLASS" 'first(.[] | select(.class == $c) | .address) // empty')
 if [[ -n $address ]]; then
   hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null
 else
-  exec setsid uwsm-app -- kitty --class "$CLASS" spotify_player
+  exec setsid uwsm-app -- kitty --class "$CLASS" "$0" --session
 fi
